@@ -139,7 +139,7 @@ comunication-ltd-cyber/
 
 המערכת שולחת מיילים אמיתיים עם טוקן האימות (**SHA-1**) ישירות לכתובת הדוא״ל של המשתמש שביקש לאפס סיסמה (באמצעות `utils/mailer.py`), מבלי להציג את הטוקן על המסך:
 1. **הגדרת `Brevo API` (ברירת המחדל):**
-   * הקבצים `secure_version/config/email_config.json` ו-`vulnerable_version/config/email_config.json` מוגדרים מראש לשימוש ב-**Brevo** עם כתובת השולח `bermarketger@gmail.com` (`Comunication_LTD Security`) ועם `override_recipient_email` ריק — כך שכל משתמש שנרשם עם כתובת מייל אמיתית יקבל את טוקן האיפוס ישירות אליו.
+   * הקבצים `secure_version/config/email_config.json` ו-`vulnerable_version/config/email_config.json` מוגדרים מראש לשימוש ב-**Brevo** עם שם השולח `Comunication_LTD Security` ועם `override_recipient_email` ריק — כך שכל משתמש שנרשם עם כתובת מייל אמיתית יקבל את טוקן האיפוס ישירות אליו.
    * כדי להפעיל שליחה במחשב חדש (מכיוון שמפתח ה-API לא נשמר בריפו הציבורי), יש להזין את ה-`Brevo API Key` (`xkeysib-...`) באחת משלוש דרכים:
      1. עריכת השדה `"api_key"` תחת `"brevo"` בקובץ `config/email_config.json`.
      2. הגדרת משתנה סביבה `BREVO_API_KEY` לפני ההרצה.
