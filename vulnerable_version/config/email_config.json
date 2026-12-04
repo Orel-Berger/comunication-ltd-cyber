@@ -2,10 +2,6 @@
   "email_settings": {
     "provider": "brevo",
     "override_recipient_email": "",
-    "resend": {
-      "api_key": "",
-      "from_email": "Comunication_LTD <onboarding@resend.dev>"
-    },
     "brevo": {
       "api_key": "",
       "sender_email": "bermarketger@gmail.com",
