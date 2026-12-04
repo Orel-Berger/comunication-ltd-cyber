@@ -325,8 +325,7 @@ def forgot_password():
 
         return render_template(
             "forgot_password.html",
-            step="enter_token",
-            simulated_token=token_sha1
+            step="enter_token"
         )
 
     return render_template("forgot_password.html", step="request_token")

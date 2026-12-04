@@ -15,7 +15,7 @@
             </div>
             <div class="text-end">
                 <span class="badge bg-success p-2 fs-6">
-                    <i class="bi bi-check-circle"></i> גרסה מוגנת (XSS & SQLi Mitigated)
+                    <i class="bi bi-check-circle"></i> גרסה מאובטחת (Secure)
                 </span>
             </div>
         </div>
@@ -91,17 +91,6 @@
                         <i class="bi bi-shield-check"></i> שמור לקוח בצורה מאובטחת
                     </button>
                 </form>
-
-                <!-- Anti-XSS Defense Box -->
-                <div class="security-card mt-3">
-                    <div class="d-flex align-items-center">
-                        <i class="bi bi-shield-lock-fill text-success fs-5 me-2"></i>
-                        <strong class="text-success">הגנה מפני Stored XSS:</strong>
-                    </div>
-                    <p class="small text-muted mt-1 mb-0">
-                        קלט המשתמש מנוקה ע"י קידוד ישויות HTML (כגון <code>&amp;lt;script&amp;gt;</code>) והתבנית עוברת קידוד פלט מובנה (Context-aware Encoding). גם אם מוזן קוד זדוני, הוא מוצג כטקסט בלבד ולא מורץ.
-                    </p>
-                </div>
             </div>
         </div>
     </div>
@@ -114,10 +103,10 @@
                 <span class="badge bg-success">{{ customers | length }} לקוחות רשומים</span>
             </div>
             <div class="card-body">
-                <!-- Search bar protected with Parameterized Queries -->
+                <!-- Search bar -->
                 <form method="GET" action="{{ url_for('dashboard') }}" class="mb-3">
                     <div class="input-group">
-                        <input type="text" class="form-control" name="q" value="{{ search_query }}" placeholder="חיפוש לקוח לפי שם או ת.ז (מאובטח ב-Parameters)...">
+                        <input type="text" class="form-control" name="q" value="{{ search_query }}" placeholder="חיפוש לקוח לפי שם או ת.ז...">
                         <button class="btn btn-primary" type="submit">
                             <i class="bi bi-search"></i> חפש
                         </button>
@@ -126,17 +115,6 @@
                         {% endif %}
                     </div>
                 </form>
-
-                <!-- Anti-SQLi Defense Box for Section 4 -->
-                <div class="security-card mb-3">
-                    <div class="d-flex align-items-center">
-                        <i class="bi bi-shield-check text-success fs-5 me-2"></i>
-                        <strong class="text-success">הגנה מפני SQLi בסעיף 4:</strong>
-                    </div>
-                    <p class="small text-muted mt-1 mb-0">
-                        חיפוש הלקוחות מבוצע אך ורק באמצעות <strong>Parameterized Queries</strong>: <code>WHERE c.full_name LIKE ?</code>. ניסיונות UNION Injection או הזרקת פקודות נתפסים כמחרוזת חיפוש בלבד.
-                    </p>
-                </div>
 
                 <!-- Table of Customers -->
                 <div class="table-responsive">

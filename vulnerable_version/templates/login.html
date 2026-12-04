@@ -57,32 +57,6 @@
                         יוזר: <code class="user-select-all">admin_cyber</code> | סיסמה: <code class="user-select-all">Cyber@2026Admin!</code>
                     </div>
                 </div>
-
-                <div class="exploit-card mt-4">
-                    <div class="d-flex align-items-center">
-                        <i class="bi bi-bug-fill text-danger fs-4 me-2"></i>
-                        <strong>מעבדת תקיפה - הדגמת SQL Injection ב-Login:</strong>
-                    </div>
-                    <p class="small text-muted mt-2 mb-1">
-                        בגרסה פגיעה זו, שאילתת ה-SQL משרשרת את הקלט ישירות:
-                        <code>SELECT * FROM users WHERE username = '{username}'</code>
-                    </p>
-                    <div class="p-2 bg-white border rounded mt-2">
-                        <div class="d-flex justify-content-between align-items-center mb-1">
-                            <strong class="small text-danger">פיילוד עקיפת התחברות (SQLi Bypass):</strong>
-                            <div>
-                                <button type="button" class="btn btn-sm btn-outline-secondary py-0 me-1" onclick="copyToClipboard('admin_cyber\' --', this)">
-                                    <i class="bi bi-clipboard"></i> העתק פיילוד
-                                </button>
-                                <button type="button" class="btn btn-sm btn-outline-danger py-0" onclick="injectSqliLogin()">
-                                    <i class="bi bi-box-arrow-in-right"></i> הזרק לטופס
-                                </button>
-                            </div>
-                        </div>
-                        <code class="d-block bg-light p-2 border rounded user-select-all fs-6 text-dark">admin_cyber' --</code>
-                        <div class="form-text small mt-1">מבצע עקיפת סיסמה ומתחבר מיד כמנהל המערכת.</div>
-                    </div>
-                </div>
             </div>
         </div>
     </div>
@@ -92,10 +66,6 @@
 function fillAdmin() {
     document.getElementById('username').value = 'admin_cyber';
     document.getElementById('password').value = 'Cyber@2026Admin!';
-}
-function injectSqliLogin() {
-    document.getElementById('username').value = "admin_cyber' --";
-    document.getElementById('password').value = "";
 }
 </script>
 {% endblock %}
