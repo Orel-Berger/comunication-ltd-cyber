@@ -3,7 +3,7 @@
 פרויקט זה מממש מערכת מידע ווב מלאה ומסד נתונים רלציוני עבור חברת התקשורת הדמיונית **Comunication_LTD**, העוסקת בשיווק חבילות גלישה באינטרנט, ניהול לקוחות ושיוכם לסקטורים שיווקיים שונים (פרטי, עסקי, אקדמי, ביטחוני וציבורי).
 
 המערכת פותחה בשפת **Python (Flask)** עם מסד נתונים רלציוני **SQLite3** וממשק **Bootstrap 5 RTL**, ומוגשת בשתי גרסאות נפרדות ומלאות בהתאם לדרישות הפרויקט:
-1. 🔴 **גרסה פגיעה (`vulnerable_version` - Port 5001)**: מדגימה הלכה למעשה חולשות **SQL Injection (SQLi)** ו-**Stored Cross-Site Scripting (XSS)** כולל כפתורי הזרקה והעתקת פיילודים מובנים.
+1. 🔴 **גרסה פגיעה (`vulnerable_version` - Port 5001)**: מדגימה הלכה למעשה חולשות **SQL Injection (SQLi)** ו-**Stored Cross-Site Scripting (XSS)** בממשק משתמש נקי.
 2. 🟢 **גרסה מאובטחת (`secure_version` - Port 5002 / Port 5000)**: מתקנת וחוסמת הרמטית את כל החולשות באמצעות **Parameterized Queries (Prepared Statements)**, **קידוד תווים מיוחדים (`html.escape` & Jinja2 Auto-Escaping)**, **אימות קלט קפדני (Regex Whitelisting)**, וכותרות אבטחה (**Content-Security-Policy**).
 
 ---
@@ -15,16 +15,16 @@ comunication-ltd-cyber/
 ├── secure_version/                  # 🟢 גרסה 2: קוד מאובטח ומוגן (Port 5002 / 5000)
 │   ├── config/
 │   │   ├── password_policy.json     # קובץ קונפיגורציה חיצוני לניהול מדיניות סיסמאות ונעילת חשבון
-│   │   └── email_config.json        # קובץ קונפיגורציה לשליחת מיילים (Resend API / Brevo / SMTP)
+│   │   └── email_config.json        # קובץ קונפיגורציה לשליחת מיילים (Brevo API / SMTP)
 │   ├── database/
-│   │   ├── schema.sql               # סכמת מסד הנתונים הרלציוני (5 טבלאות מקושרות)
+│   │   ├── schema.sql               # סכמת מסד הנתונים הרלציוני (6 טבלאות מקושרות)
 │   │   ├── init_db.py               # סקריפט אתחול מסד הנתונים והזנת נתוני ברירת מחדל (Seed)
 │   │   └── comunication_ltd.db      # קובץ מסד הנתונים SQLite של הגרסה המאובטחת
 │   ├── static/css/style.css         # עיצוב RTL מותאם לגרסה המאובטחת
 │   ├── templates/                   # תבניות HTML מאובטחות (קידוד פלט אוטומטי ללא | safe)
 │   ├── utils/
 │   │   ├── auth_helpers.py          # מנוע קריפטוגרפי: HMAC-SHA256 + Salt, טוקן SHA-1, ואימות מדיניות
-│   │   └── mailer.py                # מנגנון שליחת מיילים היברידי (Resend API / Brevo / SMTP + Web Mailbox)
+│   │   └── mailer.py                # מנגנון שליחת מיילים אמיתי (Brevo API / SMTP)
 │   └── app.py                       # שרת Flask מאובטח (Parameterized Queries + Anti-XSS + CSP)
 │
 ├── vulnerable_version/              # 🔴 גרסה 1: קוד פגיע להדגמת מתקפות (Port 5001)
@@ -36,10 +36,10 @@ comunication-ltd-cyber/
 │   │   ├── init_db.py               # סקריפט אתחול מסד הנתונים של הגרסה הפגיעה
 │   │   └── comunication_ltd.db      # קובץ מסד הנתונים SQLite של הגרסה הפגיעה
 │   ├── static/css/style.css         # עיצוב RTL מותאם לגרסה הפגיעה
-│   ├── templates/                   # תבניות HTML (כוללות | safe ופאנלי מעבדת תקיפה אינטראקטיביים)
+│   ├── templates/                   # תבניות HTML (כוללות | safe להדגמת Stored XSS)
 │   ├── utils/
 │   │   ├── auth_helpers.py          # מנוע קריפטוגרפי (HMAC-SHA256 + Salt, טוקן SHA-1)
-│   │   └── mailer.py                # מנגנון שליחת מיילים היברידי
+│   │   └── mailer.py                # מנגנון שליחת מיילים אמיתי (Brevo API / SMTP)
 │   └── app.py                       # שרת Flask פגיע (שרשור מחרוזות SQL ישיר וללא סינון XSS)
 │
 ├── app.py                           # נקודת כניסה ראשית להרצת המערכת המאובטחת בפורט 5000
@@ -100,7 +100,7 @@ comunication-ltd-cyber/
 ## 🛠️ פירוט מעמיק של המימושים הטכניים
 
 ### 1. מסד הנתונים הרלציוני (`database/schema.sql`)
-מסד הנתונים בנוי מ-5 טבלאות רלציוניות עם מפתחות זרים (`FOREIGN KEY`):
+מסד הנתונים בנוי מ-6 טבלאות רלציוניות עם מפתחות זרים (`FOREIGN KEY`):
 * **`users`**: שומרת את פרטי המשתמשים (`id`, `username`, `email`, `salt`, `password_hash`, `failed_attempts`, `locked_until`, `created_at`). **לעולם לא נשמרת סיסמה בטקסט גלוי (Plaintext).**
 * **`password_history`**: מתעדת את היסטוריית הסיסמאות (`user_id`, `salt`, `password_hash`) כדי למנוע שימוש חוזר ב-$N$ הסיסמאות האחרונות.
 * **`password_resets`**: שומרת את טוקני האיפוס החד-פעמיים שמחושבים באמצעות **SHA-1** (`user_id`, `token_sha1`, `expires_at`, `used`).
@@ -135,24 +135,22 @@ comunication-ltd-cyber/
 
 ---
 
-### 3. מנגנון שליחת המיילים ההיברידי (`Resend API` / `Brevo` / `SMTP` + `Web Mailbox`)
+### 3. מנגנון שליחת המיילים האמיתי (`Brevo API` / `SMTP`)
 
-המערכת מממשת מנגנון שליחת מיילים כפול (Hybrid Dispatch) בקובץ `utils/mailer.py`:
-1. **שמירה אוטומטית ב-Web Mailbox (`/mailbox`)**:
-   * בכל בקשת איפוס סיסמה, המייל המלא (כולל קוד ה-`SHA-1` וקישור ישיר לאיפוס) נשמר ומוצג מיד בממשק **תיבת הדואר המובנית (`/mailbox`)** בסרגל הניווט העליון. כך הבודק יכול לבדוק את המערכת מיד וללא תלות בהגדרות חיצוניות.
-2. **שליחת מייל אמיתי דרך `Resend API` (מומלץ) / `Brevo API` / `SMTP`**:
-   * בעמוד `/mailbox` קיים כפתור **"⚙️ הגדרת שליחת מייל אמיתי (Resend / Brevo / SMTP)"** המאפשר להזין מפתח API ישירות מהדפדפן (נשמר אוטומטית ב-`config/email_config.json` של שתי הגרסאות).
-   * **הגדרת Resend API ב-30 שניות**:
-     1. נרשמים בחינם ב-[resend.com](https://resend.com) ומייצרים מפתח API (`re_...`).
-     2. מדביקים את המפתח בפאנל ההגדרות בעמוד `/mailbox`.
-     3. מזינים בשדה **`Override Recipient Email`** את כתובת המייל האישית שאיתה נרשמתם ל-Resend.
-     4. מעתה, גם כשמבקשים איפוס סיסמה עבור משתמש הדמו `admin_cyber` (`admin@comunication-ltd.co.il`), המערכת תנתב אוטומטית את המייל האמיתי עם טוקן ה-`SHA-1` ישירות לתיבת הדואר האישית שלכם!
+המערכת שולחת מיילים אמיתיים עם טוקן האימות (**SHA-1**) ישירות לכתובת הדוא״ל של המשתמש שביקש לאפס סיסמה (באמצעות `utils/mailer.py`), מבלי להציג את הטוקן על המסך:
+1. **הגדרת `Brevo API` (ברירת המחדל):**
+   * הקבצים `secure_version/config/email_config.json` ו-`vulnerable_version/config/email_config.json` מוגדרים מראש לשימוש ב-**Brevo** עם כתובת השולח `bermarketger@gmail.com` (`Comunication_LTD Security`) ועם `override_recipient_email` ריק — כך שכל משתמש שנרשם עם כתובת מייל אמיתית יקבל את טוקן האיפוס ישירות אליו.
+   * כדי להפעיל שליחה במחשב חדש (מכיוון שמפתח ה-API לא נשמר בריפו הציבורי), יש להזין את ה-`Brevo API Key` (`xkeysib-...`) באחת משלוש דרכים:
+     1. עריכת השדה `"api_key"` תחת `"brevo"` בקובץ `config/email_config.json`.
+     2. הגדרת משתנה סביבה `BREVO_API_KEY` לפני ההרצה.
+     3. כניסה ישירה לכתובת `/mailbox` בדפדפן, הדבקת ה-`Brevo API Key` ולחיצה על **"שמור הגדרות מייל"** (שומר לשתי הגרסאות יחד).
+2. **תמיכה גם ב-`SMTP`**: ניתן להגדיר `"provider": "smtp"` ולהזין פרטי שרת SMTP (כגון Gmail או Yahoo עם App Password) בקובץ `config/email_config.json` או במשתני הסביבה (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`).
 
 ---
 
 ### 4. חלק ב' – השוואת הגרסה הפגיעה מול הגרסה המאובטחת (XSS & SQLi)
 
-בגרסה הפגיעה (`vulnerable_version`) שולבו בכל מסך **פאנלים אינטראקטיביים של מעבדת תקיפה** עם כפתורי **"העתק פיילוד"** ו-**"הזרק לטופס"** להדגמה מיידית של החולשות:
+הטבלה הבאה מרכזת את פיילודי התקיפה להדגמה בגרסה הפגיעה (`vulnerable_version`) ואת מנגנוני ההגנה שחוסמים אותם בגרסה המאובטחת (`secure_version`):
 
 | מסך / רכיב | 🔴 מימוש בגרסה הפגיעה (`vulnerable_version`) | פיילוד תקיפה להדגמה | 🟢 תיקון בגרסה המאובטחת (`secure_version`) |
 | :--- | :--- | :--- | :--- |
