@@ -1,7 +1,7 @@
 {
   "email_settings": {
     "provider": "resend",
-    "override_recipient_email": "",
+    "override_recipient_email": "orelberger7@gmail.com",
     "resend": {
       "api_key": "",
       "from_email": "Comunication_LTD <onboarding@resend.dev>"
