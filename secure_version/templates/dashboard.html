@@ -33,9 +33,9 @@
     </div>
     {% endif %}
 
-    <!-- Left column: Add New Customer Form -->
+    <!-- Right column (RTL): Add & Remove Customer Forms -->
     <div class="col-lg-5 mb-4">
-        <div class="card shadow-sm h-100">
+        <div class="card shadow-sm mb-4">
             <div class="card-header bg-success text-white">
                 <i class="bi bi-person-plus-fill"></i> הכנסת לקוח חדש למערכת
             </div>
@@ -93,9 +93,27 @@
                 </form>
             </div>
         </div>
+
+        <!-- Remove Customer Card -->
+        <div class="card shadow-sm border-danger">
+            <div class="card-header bg-danger text-white">
+                <i class="bi bi-person-dash-fill"></i> הסרת לקוח מהמערכת
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('delete_customer') }}" id="deleteCustomerForm">
+                    <div class="mb-3">
+                        <label for="delete_customer_id" class="form-label">מספר לקוח להסרה:</label>
+                        <input type="number" min="1" step="1" class="form-control" id="delete_customer_id" name="customer_id" placeholder="הזן מספר לקוח מהטבלה (לדוגמה: 1)" required>
+                    </div>
+                    <button type="button" class="btn btn-danger w-100 py-2" id="openDeleteModalBtn">
+                        <i class="bi bi-trash-fill"></i> הסרת לקוח
+                    </button>
+                </form>
+            </div>
+        </div>
     </div>
 
-    <!-- Right column: Customer Directory & Search (Secured SQL) -->
+    <!-- Left column (RTL): Customer Directory & Search (Secured SQL) -->
     <div class="col-lg-7 mb-4">
         <div class="card shadow-sm h-100">
             <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
@@ -121,7 +139,7 @@
                     <table class="table table-hover table-striped align-middle small">
                         <thead>
                             <tr>
-                                <th>#</th>
+                                <th>מס' לקוח</th>
                                 <th>שם לקוח</th>
                                 <th>ת.ז / מזהה</th>
                                 <th>דוא״ל</th>
@@ -133,10 +151,10 @@
                         </thead>
                         <tbody>
                             {% for c in customers %}
-                            <tr>
+                            <tr data-customer-id="{{ c[0] }}">
                                 <td>{{ c[0] }}</td>
                                 <!-- SECURE: Escaped by default, no | safe -->
-                                <td class="fw-bold">{{ c[1] }}</td>
+                                <td class="fw-bold customer-name-cell">{{ c[1] }}</td>
                                 <td>{{ c[2] }}</td>
                                 <td>{{ c[3] }}</td>
                                 <td>{{ c[4] }}</td>
@@ -156,4 +174,32 @@
         </div>
     </div>
 </div>
+
+<!-- Confirm Delete Customer Modal -->
+<div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-labelledby="confirmDeleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="confirmDeleteModalLabel">
+                    <i class="bi bi-exclamation-triangle-fill"></i> אישור הסרת לקוח
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="סגור"></button>
+            </div>
+            <div class="modal-body">
+                <p id="confirmDeleteMessage" class="fs-6 fw-bold mb-2">האם אתה בטוח שברצונך להסיר את הלקוח?</p>
+                <p class="text-muted small mb-0">פעולה זו תסיר את הלקוח מהאתר וממסד הנתונים לצמיתות.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">לא, ביטול</button>
+                <button type="button" class="btn btn-danger" id="confirmDeleteBtn">
+                    <i class="bi bi-trash-fill"></i> כן, הסר לקוח
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
 {% endblock %}

@@ -543,6 +543,42 @@ def add_customer():
     session["new_customer_name"] = clean_name
     return redirect(url_for("dashboard"))
 
+@app.route("/delete-customer", methods=["POST"])
+def delete_customer():
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
+    raw_customer_id = request.form.get("customer_id", "").strip()
+
+    # DEFENSE PART B: Strict numeric validation preventing SQLi
+    if not re.match(r"^\d+$", raw_customer_id) or int(raw_customer_id) <= 0:
+        flash("נא להזין מספר לקוח תקין (מספר שלם חיובי).", "warning")
+        return redirect(url_for("dashboard"))
+
+    customer_id = int(raw_customer_id)
+
+    conn = get_db()
+    cursor = conn.cursor()
+    try:
+        # DEFENSE PART B: Parameterized Query preventing SQLi
+        cursor.execute("SELECT id, full_name FROM customers WHERE id = ?", (customer_id,))
+        customer = cursor.fetchone()
+        if not customer:
+            conn.close()
+            flash(f"לא נמצא לקוח עם מספר לקוח {customer_id}.", "warning")
+            return redirect(url_for("dashboard"))
+
+        cursor.execute("DELETE FROM customers WHERE id = ?", (customer_id,))
+        conn.commit()
+    except Exception as e:
+        conn.close()
+        flash(f"שגיאה בהסרת לקוח: {str(e)}", "danger")
+        return redirect(url_for("dashboard"))
+
+    conn.close()
+    flash(f"הלקוח '{customer['full_name']}' (מספר לקוח {customer['id']}) הוסר בהצלחה מהאתר וממסד הנתונים.", "success")
+    return redirect(url_for("dashboard"))
+
 @app.route("/mailbox")
 def mailbox():
     emails = get_all_emails()

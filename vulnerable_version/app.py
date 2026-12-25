@@ -480,6 +480,37 @@ def add_customer():
     session["new_customer_name"] = full_name
     return redirect(url_for("dashboard"))
 
+@app.route("/delete-customer", methods=["POST"])
+def delete_customer():
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
+    customer_id = request.form.get("customer_id", "").strip()
+    if not customer_id:
+        flash("נא להזין מספר לקוח להסרה.", "warning")
+        return redirect(url_for("dashboard"))
+
+    conn = get_db()
+    cursor = conn.cursor()
+    try:
+        cursor.execute(f"SELECT id, full_name FROM customers WHERE id = {customer_id}")
+        customer = cursor.fetchone()
+        if not customer:
+            conn.close()
+            flash(f"לא נמצא לקוח עם מספר לקוח {customer_id}.", "warning")
+            return redirect(url_for("dashboard"))
+
+        cursor.execute(f"DELETE FROM customers WHERE id = {customer_id}")
+        conn.commit()
+    except Exception as e:
+        conn.close()
+        flash(f"שגיאה בהסרת לקוח: {str(e)}", "danger")
+        return redirect(url_for("dashboard"))
+
+    conn.close()
+    flash(f"הלקוח '{customer['full_name']}' (מספר לקוח {customer['id']}) הוסר בהצלחה מהאתר וממסד הנתונים.", "success")
+    return redirect(url_for("dashboard"))
+
 @app.route("/mailbox")
 def mailbox():
     emails = get_all_emails()
