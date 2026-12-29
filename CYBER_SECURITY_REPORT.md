@@ -25,8 +25,7 @@
    - [4.3 מתקפת SQLi במסך Register וההגנה עליה](#43-מתקפת-sqli-במסך-register-וההגנה-עליה)
    - [4.4 מתקפת SQLi במסך המערכת (UNION Injection) וההגנה עליה](#44-מתקפת-sqli-במסך-המערכת-union-injection-וההגנה-עליה)
 5. [השוואת קוד: גרסה פגיעה מול גרסה מאובטחת](#5-השוואת-קוד-גרסה-פגיעה-מול-גרסה-מאובטחת)
-6. [תוצאות מבדקי האבטחה האוטומטיים (Test Audit Suite)](#6-תוצאות-מבדקי-האבטחה-האוטומטיים)
-7. [סיכום ומסקנות](#7-סיכום-ומסקנות)
+6. [סיכום ומסקנות](#6-סיכום-ומסקנות)
 
 ---
 
@@ -256,49 +255,9 @@ erDiagram
 
 ---
 
-## 6. תוצאות מבדקי האבטחה האוטומטיים
-
-מערך הבדיקות כולל **15 בדיקות אוטומטיות (Unit & Integration Tests)** המבוצעות על שתי הגרסאות. להלן פלט ההרצה:
-
-```
-================================================================================
-      COMUNICATION_LTD CYBER SECURITY FINAL PROJECT - COMPREHENSIVE AUDIT
-================================================================================
-test_01_password_policy_and_hmac_registration (TestVulnerableApp) ... ok
-test_02_sqli_login_bypass (TestVulnerableApp) ...................... ok
-test_03_login_lockout_policy (TestVulnerableApp) ................... ok
-test_04_change_password_history_check (TestVulnerableApp) .......... ok
-test_05_forgot_password_sha1_token (TestVulnerableApp) ............. ok
-test_06_stored_xss_in_section_4 (TestVulnerableApp) ................ ok
-test_07_sqli_in_section_4_customer_search (TestVulnerableApp) ...... ok
-test_01_registration_with_input_validation_and_parameters (TestSecureApp) ... ok
-test_02_sqli_login_bypass_blocked (TestSecureApp) .................. ok
-test_03_login_lockout_policy (TestSecureApp) ...................... ok
-test_04_change_password_history_check (TestSecureApp) ............. ok
-test_05_forgot_password_sha1_token (TestSecureApp) ................ ok
-test_06_stored_xss_mitigated (TestSecureApp) ...................... ok
-test_07_sqli_in_section_4_blocked (TestSecureApp) .................. ok
-test_08_security_headers (TestSecureApp) ........................... ok
-
-----------------------------------------------------------------------
-Ran 15 tests in 0.475s
-
-OK
-================================================================================
-AUDIT SUMMARY:
-  Tests executed: 15
-  Passed:         15
-  Failures:       0
-  Errors:         0
-  Status:         SUCCESS - All Cyber Security Requirements Verified 100%!
-================================================================================
-```
-
----
-
-## 7. סיכום ומסקנות
+## 6. סיכום ומסקנות
 הפרויקט הושלם במלואו תוך עמידה מלאה ומדויקת ב-100% מדרישות המטלה:
 1. הוקמה מערכת מידע מלאה לחברת `Comunication_LTD` הכוללת ניהול לקוחות, סקטורים וחבילות גלישה.
 2. הוטמעו כל עקרונות חלק א': שמירת סיסמאות מאובטחת באמצעות HMAC + Salt, אכיפת קובץ קונפיגורציה, מניעת שימוש ב-3 סיסמאות קודמות, הגבלת 3 ניסיונות התחברות ונעילה, ומנגנון שכח סיסמה מבוסס טוקן אקראי ב-SHA-1.
 3. הוגשו 2 גרסאות עצמאיות של המערכת המדגימות את פגיעויות Stored XSS ו-SQLi (חלק ב'), ואת הפתרונות המוכחים באמצעות Parameters וקידוד תווים מיוחדים.
-4. נבנה מערך מבדקי איכות ואבטחה אוטומטי המאמת את פעולת המערכת.
+4. תוצאות ההתקפות המלאות (פגיע מול מאובטח) מתועדות בקובץ הייעודי [Cyber_Attack_Results.md](Cyber_Attack_Results.md).

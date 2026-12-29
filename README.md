@@ -45,7 +45,8 @@ comunication-ltd-cyber/
 ├── app.py                           # נקודת כניסה ראשית להרצת המערכת המאובטחת בפורט 5000
 ├── run_secure.bat                   # סקריפט הפעלה מהירה בלחיצה לגרסה המאובטחת (Port 5002)
 ├── run_vulnerable.bat               # סקריפט הפעלה מהירה בלחיצה לגרסה הפגיעה (Port 5001)
-├── CYBER_SECURITY_REPORT.md         # דו"ח הגשה אקדמי מלא של הפרויקט (חלק א' + חלק ב')
+├── CYBER_SECURITY_REPORT.md         # דו"ח הגשה אקדמי מלא של הפרויקט (ארכיטקטורה ועקרונות אבטחה)
+├── Cyber_Attack_Results.md          # תיעוד תוצאות התקפות ה-SQLi וה-XSS בפועל (פגיע מול מאובטח)
 └── README.md                        # מסמך תיעוד זה
 ```
 
@@ -157,4 +158,12 @@ comunication-ltd-cyber/
 | **1. מסך התחברות (`/login`) – SQLi Bypass** | שרשור מחרוזת ישיר בשאילתה:<br>`f"SELECT * FROM users WHERE username = '{username}'"` | `admin_cyber' --` (ללא הזנת סיסמה כלל – עוקף אימות ומתחבר כ-Admin!) | **Parameterized Query**:<br>`cursor.execute("SELECT * FROM users WHERE username = ?", (username,))` + אימות HMAC מלא. |
 | **2. חיפוש לקוחות (`/dashboard`) – UNION SQLi** | שרשור פרמטר החיפוש ישירות ל-`LIKE`:<br>`f"... WHERE c.full_name LIKE '%{search_query}%'"` | `' UNION SELECT u.id, u.username, u.email, u.salt, u.password_hash, 'סקטור', 'חבילה', 'סיסמה מוצפנת ב-HMAC' FROM users u --` (מדליף את כל טבלת המשתמשים והסיסמאות למסך!) | **Parameterized Query**:<br>`WHERE c.full_name LIKE ? OR c.identity_number LIKE ?` עם `("%" + search_query + "%",)`. |
 | **3. מסך הרשמה (`/register`) – SQLi** | בדיקת קיום משתמש בשרשור ישיר:<br>`f"SELECT * FROM users WHERE username = '{username}'..."` | `test' OR '1'='1` | **Parameterized Query** + **Regex Whitelisting** (`^[a-zA-Z0-9_\u0590-\u05fe]{3,30}$`) + `html.escape()`. |
-| **4. הוספת לקוח (`/dashboard`) – Stored XSS** | שמירת שם הלקוח והערות ללא סינון והצגתם בתבנית עם הפילטר העוקף קידוד:<br>`{{ new_customer_name \| safe }}` ו-`{{ c[1] \| safe }}` | `<script>alert('Stored XSS - Comunication_LTD!');</script>` (נשמר ב-DB ומקפיץ חלון JS בכל טעינת דף!) | 1. קידוד ישויות HTML בצד השרת: `html.escape(raw_name)`.<br>2. הסרת `\| safe` בתבנית `dashboard.html`.<br>3. הזרקת כותרת HTTP **`Content-Security-Policy (CSP)`** החוסמת הרצת Inline Scripts זדוניים. |
+| **4. הוספת לקוח (`/dashboard`) – Stored XSS** | שמירת שם הלקוח והערות ללא סינון והצגתם בתבנית עם הפילטר העוקף קידוד:<br>`{{ new_customer_name \| safe }}` ו-`{{ c[1] \| safe }}` | `<script>alert("Stored XSS - Comunication_LTD!");</script>` (נשמר ב-DB ומקפיץ חלון JS בכל טעינת דף!) | 1. קידוד ישויות HTML בצד השרת: `html.escape(raw_name)`.<br>2. הסרת `\| safe` בתבנית `dashboard.html`.<br>3. הזרקת כותרת HTTP **`Content-Security-Policy (CSP)`** החוסמת הרצת Inline Scripts זדוניים. |
+
+---
+
+### 5. תוצאות ההתקפות המלאות ([`Cyber_Attack_Results.md`](Cyber_Attack_Results.md))
+
+תוצאות ההרצה המלאות של כל ההתקפות (השוואת תוצאה בגרסה הפגיעה `5001` מול חסימה בגרסה המאובטחת `5002`) מתועדות בנפרד בקובץ **[`Cyber_Attack_Results.md`](Cyber_Attack_Results.md)** וכוללות:
+* **SQL Injection:** עקיפת התחברות (`/login`), Blind Tautology, הזרקה בהרשמה (`/register`), דליפת `users` וסכמת `sqlite_master` ב-UNION (`/dashboard`), מחיקה גורפת `1 OR 1=1` (`/delete-customer`), תת-שאילתה בהוספת לקוח (`/add-customer`), ועקיפת טוקן `SHA-1` (`/verify-reset-token`, `/reset-password`).
+* **Stored XSS:** הרצת `<script>` ו-`<img onerror>` בגרסה הפגיעה מול קידוד HTML, Auto-Escaping ו-CSP בגרסה המאובטחת.
